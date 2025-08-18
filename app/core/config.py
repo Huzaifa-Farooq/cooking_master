@@ -3,12 +3,12 @@ import os
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str
-    POSTGRES_USER: str
-    POSTGRES_PASSWORD: str
-    POSTGRES_DB: str
-    POSTGRES_SERVER: str
-    POSTGRES_PORT: str
+    PROJECT_NAME: str = "Cooking Master"
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = "postgres"
+    POSTGRES_DB: str = "test_db"
+    POSTGRES_SERVER: str = "localhost"
+    POSTGRES_PORT: int = 5432
 
     @property
     def DATABASE_URL(self) -> str:
@@ -18,5 +18,4 @@ class Settings(BaseSettings):
         )
 
     class Config:
-        # env_file = ".env"
         env_file = os.path.join(os.path.dirname(__file__), "../../.env")
