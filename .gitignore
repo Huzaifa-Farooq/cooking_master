@@ -6,6 +6,7 @@ __pycache__/
 *.py.class
 *.pyc
 *.pytest*
+insert_sample_data.py
 
 data/
 

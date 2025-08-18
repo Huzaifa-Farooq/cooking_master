@@ -32,9 +32,12 @@ def get_regions(db: Session) -> Optional[List[str]]:
     return [i[0] for i in result]
 
 
-def get_countries(db: Session) -> Optional[List[str]]:
-    result = db.query(Recipe.country).distinct().all()
-    return [i[0] for i in result]
+def get_countries(db: Session, region: str=None) -> Optional[List[str]]:
+    query = db.query(Recipe.country).distinct()
+    if region:
+        query = query.filter(Recipe.region == region)
+
+    return [i[0] for i in query.all()]
 
 
 def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: int = 10) -> Tuple[List[RecipeDetail], int]:

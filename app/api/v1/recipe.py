@@ -27,9 +27,8 @@ def get_regions(db: Session = Depends(get_db)):
 
 
 @router.get("/countries", response_model=List[str])
-def get_countries(db: Session = Depends(get_db)):
-    return crud.get_countries(db)
-
+def get_countries(db: Session = Depends(get_db), region: str=None):
+    return crud.get_countries(db, region=region)
 
 
 @router.get("/search", response_model=PaginatedRecipes)

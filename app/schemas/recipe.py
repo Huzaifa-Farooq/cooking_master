@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import List, Optional, Dict
 
 
@@ -38,8 +38,10 @@ class RecipeDetail(RecipeBase):
     primary_image: Optional[str] = None
     other_images: Optional[List[str]] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True
+    )
 
 
 class PaginatedRecipes(BaseModel):
