@@ -40,3 +40,24 @@ class RecipeDetail(RecipeBase):
 
     class Config:
         from_attributes = True
+
+
+class PaginatedRecipes(BaseModel):
+    items: List[RecipeDetail]
+    total: int
+    skip: int
+    limit: int
+
+
+class RecipeFilters(BaseModel):
+    country: Optional[str] = None
+    region: Optional[str] = None
+    title: Optional[str] = None
+    cuisine: Optional[str] = None
+    dietary_style: Optional[str] = None
+    min_calories: Optional[float] = None
+    max_calories: Optional[float] = None
+    min_protein: Optional[float] = None
+    max_protein: Optional[float] = None
+    min_fat: Optional[float] = None
+    max_fat: Optional[float] = None
