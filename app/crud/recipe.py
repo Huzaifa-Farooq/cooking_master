@@ -40,6 +40,11 @@ def get_countries(db: Session, region: str=None) -> Optional[List[str]]:
     return [i[0] for i in query.all()]
 
 
+def get_dietry_styles(db: Session) -> Optional[List[str]]:
+    query = db.query(Recipe.dietary_style).distinct()
+    return [i[0] for i in query.all()]
+
+
 def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: int = 10) -> Tuple[List[RecipeDetail], int]:
     query = db.query(Recipe)
 
