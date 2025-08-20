@@ -31,9 +31,36 @@ def get_countries(db: Session = Depends(get_db), region: str=None):
     return crud.get_countries(db, region=region)
 
 
+@router.get("/dietry_styles", response_model=List[str])
+def get_dietry_styles(db: Session = Depends(get_db)):
+    styles = [s for s in crud.get_dietry_styles(db) if s]
+    styles = [i.strip() for s in styles for i in s.split(',')]
+    return list(set(styles))
+
+
+"""
+  const search_config = {
+    regions: {
+      Africa: ["Egypt"]
+    },
+    dietaryStyles: [],
+    cuisines: [],
+    sliders: {
+      calories: { min: 0, max: 2000 },
+      protein: { min: 0, max: 200 },
+      fat: { min: 0, max: 100 },
+      carbs: { min: 0, max: 300 },
+    }
+
+  };
+
+"""
+
 @router.get("/search", response_model=PaginatedRecipes)
 def search_recipes(skip: int = 0, limit: int = 10, filters: RecipeFilters = Depends(), db: Session = Depends(get_db)):
-    results, total = crud.search_recipes(db, filters)
+    if limit > 10:
+        limit = 10
+    results, total = crud.search_recipes(db, filters, skip=skip, limit=limit)
     return {
         "total": total,
         "items": results,
