@@ -72,6 +72,11 @@ def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: in
     if filters.max_fat is not None:
         query = query.filter(Recipe.fat <= filters.max_fat)
 
+    if filters.min_carb is not None:
+        query = query.filter(Recipe.carbohydrates >= filters.min_carb)
+    if filters.max_carb is not None:
+        query = query.filter(Recipe.carbohydrates <= filters.max_carb)
+
     total = query.count()
     results = query.offset(skip).limit(limit).all()
     return results, total

@@ -43,7 +43,8 @@ def setup_test_data():
     recipe1 = Recipe(
         recipe_id="1",
         title="Spaghetti Carbonara",
-        cuisine="Italian",
+        cuisine_group="Italian",
+        cuisine_subregion="Italian",
         country="Italy",
         region="Europe",
         ingredients=[{"name": "spaghetti"}, {"name": "egg"}],
@@ -54,7 +55,8 @@ def setup_test_data():
     recipe2 = Recipe(
         recipe_id="2",
         title="Dal Tadka",
-        cuisine="Indian",
+        cuisine_group="SubContinent",
+        cuisine_subregion="Indian",
         country="India",
         region="Asia",
         ingredients=[{"name": "lentils"}],
@@ -102,6 +104,7 @@ def test_search_by_country():
     assert response.status_code == 200
     assert data["total"] == 1
     assert data["items"][0]["title"] == "Spaghetti Carbonara"
+    assert data["items"][0]["cuisine_subregion"] == "Italian"
 
 
 def test_search_by_calories_range():

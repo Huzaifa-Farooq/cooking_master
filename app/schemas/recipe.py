@@ -4,7 +4,9 @@ from typing import List, Optional, Dict
 
 class RecipeBase(BaseModel):
     title: str
-    cuisine: Optional[str] = None
+    cuisine_group: Optional[str] = None
+    cuisine_subregion: Optional[str] = None
+    cuisine_country: Optional[str] = None
     region: Optional[str] = None
     country: Optional[str] = None
     description: Optional[str] = None
@@ -63,3 +65,5 @@ class RecipeFilters(BaseModel):
     max_protein: Optional[float] = None
     min_fat: Optional[float] = None
     max_fat: Optional[float] = None
+    min_carb: Optional[float] = None
+    max_carb: Optional[float] = None

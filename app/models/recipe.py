@@ -13,7 +13,9 @@ class Recipe(Base):
     # Core info
     title = Column(String, nullable=False, index=True)
     description = Column(Text, nullable=True)
-    cuisine = Column(String, index=True)
+    cuisine_group = Column(String, index=True)
+    cuisine_subregion = Column(String, index=True)
+    cuisine_country = Column(String, index=True)
     region = Column(String, index=True)
     country = Column(String, index=True)
 
@@ -47,7 +49,7 @@ class Recipe(Base):
     other_images = Column(ARRAY(String), nullable=True)
 
     def __str__(self):
-        return f"<Recipe id={self.id} title='{self.title}' cuisine={self.cuisine} country={self.country}>"
+        return f"<Recipe id={self.id} title='{self.title}' region={self.region} country={self.country}>"
 
     def __repr__(self):
         return self.__str__()
