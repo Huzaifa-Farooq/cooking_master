@@ -67,3 +67,5 @@ class RecipeFilters(BaseModel):
     max_fat: Optional[float] = None
     min_carb: Optional[float] = None
     max_carb: Optional[float] = None
+    sort_by: Optional[str] = None
+    descending: Optional[bool] = False

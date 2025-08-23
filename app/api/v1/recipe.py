@@ -11,8 +11,8 @@ from fastapi import HTTPException
 router = APIRouter()
 
 @router.get("/list", response_model=PaginatedRecipes)
-def list_recipes(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    recipes, total = crud.get_recipes(db, skip=skip, limit=limit)
+def list_recipes(filters: RecipeFilters = Depends(), skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    recipes, total = crud.search_recipes(db, skip=skip, limit=limit, filters=filters)
     return {
         "total": total,
         "items": recipes,
