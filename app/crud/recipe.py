@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from typing import List, Optional, Tuple
 from app.models.recipe import Recipe
-from app.schemas.recipe import RecipeDetail, RecipeFilters
+from app.schemas.recipe import RecipeDetail, RecipeFilters, FiltersMetaData
 
 
 # def create_recipe(db: Session, recipe: RecipeCreate) -> Recipe:
@@ -35,7 +35,31 @@ def get_countries(db: Session, region: str=None) -> Optional[List[str]]:
 
 def get_dietry_styles(db: Session) -> Optional[List[str]]:
     query = db.query(Recipe.dietary_style).distinct()
-    return [i[0] for i in query.all()]
+    dietry_styles = [i[0] for i in query.all() if i[0]]
+    dietry_styles = [j.strip() for i in dietry_styles for j in i.split(',')]
+    return list(set(dietry_styles))
+
+
+# to get region: countries dict and list of dietary styles
+def get_filters_metadata(db: Session) -> FiltersMetaData:
+    regions = [i[0] for i in db.query(Recipe.cuisine_group).distinct().all()]
+    region_country_map = {}
+    for region_name in regions:
+        region_country_map[region_name] = {}
+        sub_regions = [i[0] for i in db.query(Recipe.cuisine_subregion).filter(Recipe.cuisine_group == region_name).distinct().all()]
+        if not sub_regions:
+            region_country_map[region_name][region_name] = [i[0] for i in db.query(Recipe.country).filter(Recipe.cuisine_group == region_name).distinct().all()]
+        else:
+            for sub_region in sub_regions:
+                countries = [i[0] for i in db.query(Recipe.country).filter(Recipe.cuisine_subregion == sub_region).distinct().all()]
+                region_country_map[region_name][sub_region] = countries
+
+    dietary_styles_list = get_dietry_styles(db)
+
+    return {
+        "regions": region_country_map,
+        "dietary_styles": dietary_styles_list
+    }
 
 
 def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: int = 10) -> Tuple[List[RecipeDetail], int]:
@@ -43,10 +67,12 @@ def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: in
 
     if filters.title:
         query = query.filter(Recipe.title.ilike(f"%{filters.title}%"))
-    if filters.region:
-        query = query.filter(Recipe.region == filters.region)
-    if filters.country:
-        query = query.filter(Recipe.country == filters.country)
+    if filters.cuisine_group:
+        query = query.filter(Recipe.cuisine_group == filters.cuisine_group)
+    if filters.cuisine_subregion:
+        query = query.filter(Recipe.cuisine_subregion == filters.cuisine_subregion)
+    if filters.cuisine_country:
+        query = query.filter(Recipe.cuisine_country == filters.cuisine_country)
     if filters.dietary_style:
         query = query.filter(Recipe.dietary_style.ilike(f"%{filters.dietary_style}%"))
 

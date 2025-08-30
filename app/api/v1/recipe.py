@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from typing import List
-from app.schemas.recipe import RecipeDetail, PaginatedRecipes, RecipeFilters
+from app.schemas.recipe import RecipeDetail, PaginatedRecipes, RecipeFilters, FiltersMetaData
 from app.crud import recipe as crud
 from app.db.session import get_db
 
@@ -21,6 +21,11 @@ def list_recipes(filters: RecipeFilters = Depends(), skip: int = 0, limit: int =
     }
 
 
+@router.get("/filters_metadata")
+def get_filters_metadata(db: Session = Depends(get_db)) -> FiltersMetaData:
+    return crud.get_filters_metadata(db)
+
+
 @router.get("/regions", response_model=List[str])
 def get_regions(db: Session = Depends(get_db)):
     return crud.get_regions(db)
@@ -38,24 +43,6 @@ def get_dietry_styles(db: Session = Depends(get_db)):
     return list(set(styles))
 
 
-"""
-  const search_config = {
-    regions: {
-      Africa: ["Egypt"]
-    },
-    dietaryStyles: [],
-    cuisines: [],
-    sliders: {
-      calories: { min: 0, max: 2000 },
-      protein: { min: 0, max: 200 },
-      fat: { min: 0, max: 100 },
-      carbs: { min: 0, max: 300 },
-    }
-
-  };
-
-"""
-
 @router.get("/search", response_model=PaginatedRecipes)
 def search_recipes(skip: int = 0, limit: int = 10, filters: RecipeFilters = Depends(), db: Session = Depends(get_db)):
     if limit > 10:
@@ -69,7 +56,7 @@ def search_recipes(skip: int = 0, limit: int = 10, filters: RecipeFilters = Depe
     }
 
 
-@router.get("/byId/{recipe_id}", response_model=RecipeDetail)
+@router.get("/by_id/{recipe_id}", response_model=RecipeDetail)
 def get_recipe(recipe_id: int, db: Session = Depends(get_db)):
     recipe = crud.get_recipe_by_id(db, recipe_id)
     if not recipe:
