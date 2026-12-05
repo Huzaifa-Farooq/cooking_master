@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List, Optional, Tuple
 from app.models.recipe import Recipe
@@ -17,11 +18,16 @@ def get_recipe_by_id(db: Session, recipe_id: int) -> Optional[RecipeDetail]:
 
 
 def get_by_country(db: Session, country: str, skip: int = 0, limit: int = 10) -> Optional[List[RecipeDetail]]:
-    return db.query(Recipe).filter(Recipe.country == country).offset(skip).limit(limit).all()
+    return db.query(Recipe).filter(Recipe.cuisine_country == country).offset(skip).limit(limit).all()
 
 
 def get_regions(db: Session) -> Optional[List[str]]:
-    result = db.query(Recipe.region).distinct().all()
+    result = db.query(Recipe.cuisine_group).distinct().all()
+    return [i[0] for i in result]
+
+
+def get_subregions(db: Session) -> Optional[List[str]]:
+    result = db.query(Recipe.cuisine_subregion).distinct().all()
     return [i[0] for i in result]
 
 
@@ -48,10 +54,13 @@ def get_filters_metadata(db: Session) -> FiltersMetaData:
         region_country_map[region_name] = {}
         sub_regions = [i[0] for i in db.query(Recipe.cuisine_subregion).filter(Recipe.cuisine_group == region_name).distinct().all()]
         if not sub_regions:
-            region_country_map[region_name][region_name] = [i[0] for i in db.query(Recipe.country).filter(Recipe.cuisine_group == region_name).distinct().all()]
+            region_country_map[region_name][region_name] = [
+                i[0] 
+                for i in db.query(Recipe.cuisine_country).filter(Recipe.cuisine_group == region_name).distinct().all()
+            ]
         else:
             for sub_region in sub_regions:
-                countries = [i[0] for i in db.query(Recipe.country).filter(Recipe.cuisine_subregion == sub_region).distinct().all()]
+                countries = [i[0] for i in db.query(Recipe.cuisine_country).filter(Recipe.cuisine_subregion == sub_region).distinct().all()]
                 region_country_map[region_name][sub_region] = countries
 
     dietary_styles_list = get_dietry_styles(db)
@@ -60,6 +69,12 @@ def get_filters_metadata(db: Session) -> FiltersMetaData:
         "regions": region_country_map,
         "dietary_styles": dietary_styles_list
     }
+
+
+def get_recipes_count_by_country(db: Session) -> List[Tuple[str, int]]:
+    result = db.query(Recipe.cuisine_country, func.count(Recipe.id)).group_by(
+        Recipe.cuisine_country).all()
+    return result
 
 
 def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: int = 10) -> Tuple[List[RecipeDetail], int]:

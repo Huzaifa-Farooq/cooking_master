@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, JSON, Text
+from sqlalchemy import Column, Integer, String, Float, JSON, Text, Index
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from app.db.base_class import Base
 
@@ -16,8 +16,6 @@ class Recipe(Base):
     cuisine_group = Column(String, index=True)
     cuisine_subregion = Column(String, index=True)
     cuisine_country = Column(String, index=True)
-    region = Column(String, index=True)
-    country = Column(String, index=True)
 
     # Ingredients & process
     ingredients = Column(ARRAY(JSON), nullable=False)
@@ -47,6 +45,35 @@ class Recipe(Base):
     # Media
     primary_image = Column(String, nullable=True)
     other_images = Column(ARRAY(String), nullable=True)
+
+    __table_args__ = (
+        # Single-column filters, DISTINCT, GROUP BY, and ordering
+        Index("idx_recipes_cuisine_subregion", "cuisine_subregion"),
+        Index("idx_recipes_cuisine_country", "cuisine_country"),
+        Index("idx_recipes_dietary_style", "dietary_style"),
+        # Composite indexes for filtered DISTINCT / metadata lookups
+        Index("idx_recipes_cuisine_group_subregion", "cuisine_group", "cuisine_subregion"),
+        Index("idx_recipes_cuisine_group_country", "cuisine_group", "cuisine_country"),
+        Index("idx_recipes_cuisine_subregion_country", "cuisine_subregion", "cuisine_country"),
+        # GIN trigram indexes for substring ILIKE searches
+        Index(
+            "idx_recipes_title_trgm",
+            "title",
+            postgresql_using="gin",
+            postgresql_ops={"title": "gin_trgm_ops"},
+        ),
+        Index(
+            "idx_recipes_dietary_style_trgm",
+            "dietary_style",
+            postgresql_using="gin",
+            postgresql_ops={"dietary_style": "gin_trgm_ops"},
+        ),
+        # B-tree indexes for nutrition range filters and dynamic sorting
+        Index("idx_recipes_calories", "calories"),
+        Index("idx_recipes_protein", "protein"),
+        Index("idx_recipes_fat", "fat"),
+        Index("idx_recipes_carbohydrates", "carbohydrates"),
+    )
 
     def __str__(self):
         return f"<Recipe id={self.id} title='{self.title}' region={self.region} country={self.country}>"

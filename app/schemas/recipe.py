@@ -29,8 +29,6 @@ class RecipeBase(BaseModel):
     cuisine_group: Optional[str] = None
     cuisine_subregion: Optional[str] = None
     cuisine_country: Optional[str] = None
-    region: Optional[str] = None
-    country: Optional[str] = None
     description: Optional[str] = None
 
     ingredients: List[Ingredient] = []

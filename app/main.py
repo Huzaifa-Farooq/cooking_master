@@ -16,7 +16,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],    # allow GET, POST, PUT, DELETE, etc.
+    allow_methods=["GET"],    # allow GET only.
     allow_headers=["*"],    # allow all headers
 )
 # include routes from recipe.py

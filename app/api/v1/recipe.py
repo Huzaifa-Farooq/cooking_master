@@ -31,6 +31,11 @@ def get_regions(db: Session = Depends(get_db)):
     return crud.get_regions(db)
 
 
+@router.get("/subregions", response_model=List[str])
+def get_subregions(db: Session = Depends(get_db)):
+    return crud.get_subregions(db)
+
+
 @router.get("/countries", response_model=List[str])
 def get_countries(db: Session = Depends(get_db), region: str=None):
     return crud.get_countries(db, region=region)
