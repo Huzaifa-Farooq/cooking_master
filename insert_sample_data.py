@@ -5,13 +5,15 @@ from app.db.session import SessionLocal, engine
 from app.models.recipe import Recipe
 from app.models.recipe import Base
 from app.schemas.recipe import RecipeDetail, Ingredient, Nutrient, TemporalProcess
+
 import re
+from tqdm import tqdm
 
 
 def insert_recipes(recipes):
     db: Session = SessionLocal()
     try:
-        for r in recipes:
+        for r in tqdm(recipes, total=len(recipes), desc="Inserting recipes"):
             if "No Utensils Found" in (r.get("utensils_used") or  []):
                 r["utensils_used"] = []
 
@@ -67,8 +69,8 @@ def insert_recipes(recipes):
                 carbohydrates=r.get("Carbohydrates (g)"),
                 servings=r.get("Servings"),
                 dietary_style=r.get("Dietary Style"),
-                rating_overall = re.sub(r'recipe rated|stars|star', '' ,((r.get("rating") or {}).get('overall') or ''), flags=re.I).strip() or 0.0,
-                rating_count = re.sub(r'ratings|rating|\,', '' , ((r.get("rating") or {}).get('count') or  '').strip('()'), flags=re.I) or 0,
+                rating_overall = re.sub(r'recipe rated|stars|star', '' ,((r.get("rating") or {}).get('overall') or ''), flags=re.I).strip() or None,
+                rating_count = re.sub(r'ratings|rating|\,', '' , ((r.get("rating") or {}).get('count') or  '').strip('()'), flags=re.I) or None,
                 source=r.get("Source"),
                 recipe_url=r.get("Recipe URL"),
                 primary_image=r.get("PrimaryImage"),
