@@ -1,8 +1,8 @@
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 from typing import List, Optional, Tuple
 from app.models.recipe import Recipe
-from app.schemas.recipe import RecipeDetail, RecipeFilters, FiltersMetaData
+from app.schemas.recipe import RecipeDetail, RecipeFilters, FiltersMetaData, RecipeSummary
 
 
 # def create_recipe(db: Session, recipe: RecipeCreate) -> Recipe:
@@ -32,11 +32,12 @@ def get_subregions(db: Session) -> Optional[List[str]]:
 
 
 def get_countries(db: Session, region: str=None) -> Optional[List[str]]:
-    query = db.query(Recipe.country).distinct()
+    query = db.query(Recipe.cuisine_country).distinct()
     if region:
-        query = query.filter(Recipe.region == region)
+        query = query.filter(Recipe.cuisine_subregion == region)
 
-    return [i[0] for i in query.all()]
+    countries = [i[0] for i in query.all()]
+    return countries
 
 
 def get_dietry_styles(db: Session) -> Optional[List[str]]:
@@ -50,7 +51,7 @@ def get_dietry_styles(db: Session) -> Optional[List[str]]:
 def get_filters_metadata(db: Session) -> FiltersMetaData:
     regions = [i[0] for i in db.query(Recipe.cuisine_group).distinct().all()]
     region_country_map = {}
-    for region_name in regions:
+    for region_name in set(regions):
         region_country_map[region_name] = {}
         sub_regions = [i[0] for i in db.query(Recipe.cuisine_subregion).filter(Recipe.cuisine_group == region_name).distinct().all()]
         if not sub_regions:
@@ -59,7 +60,7 @@ def get_filters_metadata(db: Session) -> FiltersMetaData:
                 for i in db.query(Recipe.cuisine_country).filter(Recipe.cuisine_group == region_name).distinct().all()
             ]
         else:
-            for sub_region in sub_regions:
+            for sub_region in set(sub_regions):
                 countries = [i[0] for i in db.query(Recipe.cuisine_country).filter(Recipe.cuisine_subregion == sub_region).distinct().all()]
                 region_country_map[region_name][sub_region] = countries
 
@@ -77,8 +78,11 @@ def get_recipes_count_by_country(db: Session) -> List[Tuple[str, int]]:
     return result
 
 
-def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: int = 10) -> Tuple[List[RecipeDetail], int]:
-    query = db.query(Recipe)
+def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: int = 10) -> Tuple[List[RecipeSummary], int]:
+    summary_cols = [getattr(Recipe, name) for name in RecipeSummary.model_fields]
+    query = db.query(Recipe).options(
+        load_only(*summary_cols)
+    )
 
     if filters.title:
         query = query.filter(Recipe.title.ilike(f"%{filters.title}%"))
@@ -113,8 +117,13 @@ def search_recipes(db: Session, filters: RecipeFilters, skip: int = 0, limit: in
 
     if filters.sort_by:
         column = getattr(Recipe, filters.sort_by, None)
-        column = column.desc() if filters.descending else column.asc()
-        query = query.order_by(column)
+        if column is None:
+            pass  # Invalid sort_by, ignore it
+        else:
+            column = column.desc() if filters.descending else column.asc()
+            query = query.order_by(column)
+
+    print(query)
 
     total = query.count()
     results = query.offset(skip).limit(limit).all()

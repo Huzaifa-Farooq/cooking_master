@@ -3,8 +3,11 @@ import os
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Cooking Master"
-    DB_URL: str = "postgresql://postgres:postgres@localhost:5432/test_db"
+    PROJECT_NAME: str
+    DB_URL: str
+    REDIS_URL: str
+    CACHE_VERSION: str
+    CACHE_ENABLED: bool
 
     @property
     def DATABASE_URL(self) -> str:

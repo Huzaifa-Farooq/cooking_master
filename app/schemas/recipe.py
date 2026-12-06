@@ -25,14 +25,14 @@ class Ingredient(BaseModel):
 
 
 class RecipeBase(BaseModel):
+    id: int
+    recipe_id: Optional[str] = None
     title: str
     cuisine_group: Optional[str] = None
     cuisine_subregion: Optional[str] = None
     cuisine_country: Optional[str] = None
     description: Optional[str] = None
 
-    ingredients: List[Ingredient] = []
-    instructions: Optional[List[str]] = None
     cooking_time: Optional[str] = None
     preparation_time: Optional[str] = None
 
@@ -49,12 +49,12 @@ class RecipeBase(BaseModel):
 
 # Full schema (for detail pages / API response)
 class RecipeDetail(RecipeBase):
-    id: int
-    recipe_id: Optional[str] = None
     utensils_used: Optional[List[str]] = None
     dietary_style: Optional[str] = None
     nutritional_profile: Optional[List[Nutrient]] = None
-    temporal_process: Optional[List[TemporalProcess]] = None
+    temporal_process: Optional[List[TemporalProcess]] = None    
+    ingredients: List[Ingredient] = []
+    instructions: Optional[List[str]] = None
 
     source: Optional[str] = None
     primary_image: Optional[str] = None
@@ -72,8 +72,17 @@ class RecipeDetail(RecipeBase):
     )
 
 
+class RecipeSummary(RecipeBase):
+    id: int
+
+    dietary_style: Optional[str] = None
+    primary_image: Optional[str] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class PaginatedRecipes(BaseModel):
-    items: List[RecipeDetail]
+    items: List[RecipeSummary]
     total: int
     skip: int
     limit: int

@@ -29,10 +29,10 @@ class Recipe(Base):
 
     # Nutrition
     nutritional_profile = Column(ARRAY(JSON), nullable=True)
-    calories = Column(Float, nullable=True)
-    protein = Column(Float, nullable=True)
-    fat = Column(Float, nullable=True)
-    carbohydrates = Column(Float, nullable=True)
+    calories = Column(Float, nullable=True, index=True)
+    protein = Column(Float, nullable=True, index=True)
+    fat = Column(Float, nullable=True, index=True)
+    carbohydrates = Column(Float, nullable=True, index=True)
 
     # Metadata
     servings = Column(String, nullable=True)
@@ -47,10 +47,6 @@ class Recipe(Base):
     other_images = Column(ARRAY(String), nullable=True)
 
     __table_args__ = (
-        # Single-column filters, DISTINCT, GROUP BY, and ordering
-        Index("idx_recipes_cuisine_subregion", "cuisine_subregion"),
-        Index("idx_recipes_cuisine_country", "cuisine_country"),
-        Index("idx_recipes_dietary_style", "dietary_style"),
         # Composite indexes for filtered DISTINCT / metadata lookups
         Index("idx_recipes_cuisine_group_subregion", "cuisine_group", "cuisine_subregion"),
         Index("idx_recipes_cuisine_group_country", "cuisine_group", "cuisine_country"),
@@ -68,15 +64,10 @@ class Recipe(Base):
             postgresql_using="gin",
             postgresql_ops={"dietary_style": "gin_trgm_ops"},
         ),
-        # B-tree indexes for nutrition range filters and dynamic sorting
-        Index("idx_recipes_calories", "calories"),
-        Index("idx_recipes_protein", "protein"),
-        Index("idx_recipes_fat", "fat"),
-        Index("idx_recipes_carbohydrates", "carbohydrates"),
     )
 
     def __str__(self):
-        return f"<Recipe id={self.id} title='{self.title}' region={self.region} country={self.country}>"
+        return f"<Recipe id={self.id} title='{self.title}' region={self.cuisine_subregion} country={self.cuisine_country}>"
 
     def __repr__(self):
         return self.__str__()
