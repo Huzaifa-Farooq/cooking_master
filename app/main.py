@@ -1,26 +1,27 @@
 from fastapi import FastAPI
-from app.api.v1 import recipe
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1 import recipe
 from app.core.cache import ping, cache_stats
+from app.core.config import Settings
+from app.core.rate_limit import limit_recipe_requests
+
 
 app = FastAPI(
-    title="Global Recipe Explorer",
+    title=Settings().PROJECT_NAME,
     debug=True,
-    )
+)
 
-origins = [
-    "http://localhost:3000",
-    "http://localhost:3001",
-]
-
+# middlewares
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["http://localhost:3000", "http://localhost:3001"],
     allow_credentials=True,
     allow_methods=["GET"],    # allow GET only.
     allow_headers=["*"],    # allow all headers
 )
+app.middleware("http")(limit_recipe_requests)
+
 # include routes from recipe.py
 app.include_router(recipe.router, prefix="/api/v1/recipes", tags=["recipes"])
 
@@ -34,3 +35,4 @@ def health():
 def health_cache():
     """Cache status and hit rate. Redis being down is reported, not fatal."""
     return {"redis_reachable": ping(), **cache_stats()}
+

@@ -103,4 +103,3 @@ for filename in os.listdir(data_dir):
                 insert_recipes(recipes)
             except json.JSONDecodeError as e:
                 print(f"Error reading {filename}: {e}")
-    

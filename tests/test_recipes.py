@@ -1,5 +1,3 @@
-# --- TESTS ---
-# tests/test_basic.py
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -9,7 +7,6 @@ from app.db.base_class import Base
 from app.main import app
 import os
 from app.models.recipe import Recipe
-
 
 
 # Use environment variable DATABASE_URL if present (set in GitHub Actions)
@@ -45,6 +42,7 @@ def setup_test_data():
         title="Spaghetti Carbonara",
         cuisine_group="Italian",
         cuisine_subregion="Italian",
+        cuisine_country="Italy",
         ingredients=[{"name": "spaghetti"}, {"name": "egg"}],
         calories=500,
         protein=20,
@@ -54,7 +52,6 @@ def setup_test_data():
         recipe_id="2",
         title="Dal Tadka",
         cuisine_group="SubContinent",
-        cuisine_subregion="Indian",
         ingredients=[{"name": "lentils"}],
         calories=300,
         protein=12,
@@ -68,7 +65,7 @@ def setup_test_data():
 
 def test_list_recipes():
     """Check API endpoint returns list"""
-    response = client.get("/api/v1/recipes/list?skip=0&limit=10")
+    response = client.get("/api/v1/recipes/search?skip=0&limit=10")
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, dict)
@@ -89,13 +86,13 @@ def test_get_countries():
 
 
 def test_get_recipe_invalid():
-    response = client.get("/api/v1/recipes/byId/999999")
+    response = client.get("/api/v1/recipes/by_id/999999")
     assert response.status_code == 404
     assert response.json()["detail"] == "Recipe not found"
 
 
 def test_search_by_country():
-    response = client.get("/api/v1/recipes/search?country=Italy")
+    response = client.get("/api/v1/recipes/search?cuisine_country=Italy")
     data = response.json()
     assert response.status_code == 200
     assert data["total"] == 1
@@ -112,7 +109,7 @@ def test_search_by_calories_range():
 
 
 def test_get_recipe_by_id():
-    response = client.get("/api/v1/recipes/byId/1")
+    response = client.get("/api/v1/recipes/by_id/1")
     data = response.json()
     assert response.status_code == 200
     assert data["title"] == "Spaghetti Carbonara"
