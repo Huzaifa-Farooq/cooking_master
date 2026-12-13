@@ -1,5 +1,6 @@
 from app.db.base_class import Base
 from app.models.recipe import Recipe
+from app.models.user import User
 from app.core.config import Settings
 
 from logging.config import fileConfig
@@ -43,7 +44,6 @@ def run_migrations_offline() -> None:
 
     """
     url = Settings().DATABASE_URL
-    url = config.get_main_option("sqlalchemy.url")
     
     context.configure(
         url=url,
