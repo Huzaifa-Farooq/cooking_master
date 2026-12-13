@@ -5,6 +5,9 @@ colorama==0.4.6
 exceptiongroup==1.3.0
 fastapi
 redis
+python-jose
+passlib
+bcrypt
 uvicorn[standard]
 greenlet==3.2.4
 h11==0.16.0
@@ -17,7 +20,7 @@ pluggy==1.6.0
 psycopg2-binary==2.9.10
 pydantic==2.11.7
 pydantic-settings==2.10.1
-pydantic_core==2.33.2
+pydantic_core
 Pygments==2.19.2
 pytest==8.4.1
 python-dotenv==1.1.1
